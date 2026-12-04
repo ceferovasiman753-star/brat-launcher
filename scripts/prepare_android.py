@@ -11,12 +11,6 @@ for gradle_file in [Path("android/app/build.gradle"), Path("android/app/build.gr
                 txt,
                 count=1,
             )
-        txt = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 34', txt)
-        txt = re.sub(r'compileSdk\s+flutter\.compileSdkVersion', 'compileSdk 34', txt)
-        txt = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 34', txt)
-        txt = re.sub(r'targetSdk\s+flutter\.targetSdkVersion', 'targetSdk 34', txt)
-        txt = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', txt)
-        txt = re.sub(r'minSdk\s+flutter\.minSdkVersion', 'minSdk 24', txt)
         txt = re.sub(r'jvmTarget\s*=\s*JavaVersion\.VERSION_1_8\.toString\(\)', "jvmTarget = '17'", txt)
         txt = re.sub(r'jvmTarget\s*=\s*"1\.8"', "jvmTarget = '17'", txt)
         gradle_file.write_text(txt, encoding="utf-8")
