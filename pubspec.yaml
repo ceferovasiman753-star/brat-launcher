@@ -1,7 +1,7 @@
-name: brat_launcher
-description: Каталог программ с сохранением в блокнот и окном запуска
+name: asiman_runner
+description: Единое приложение с выбором/скачиванием файлов и встроенным экраном запуска. Сделано с помощью Асиман (@sparxie1)
 publish_to: 'none'
-version: 1.0.0+1
+version: 3.1.0+5
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -10,6 +10,9 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider: ^2.1.3
+  file_picker: ^8.1.2
+  http: ^1.2.2
+  open_filex: ^4.5.0
 
 dev_dependencies:
   flutter_test:

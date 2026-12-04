@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Asiman Runner APK
 
 on:
   push:
@@ -24,17 +24,23 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Generate Android platform files if missing
+      - name: Generate Android platform files
         run: flutter create --platforms=android .
+
+      - name: Configure AndroidManifest permissions
+        run: |
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>\n    <application|' android/app/src/main/AndroidManifest.xml
 
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build universal & split release APKs
+        run: |
+          flutter build apk --release
+          flutter build apk --release --split-per-abi
 
-      - name: Upload APK artifact
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: brat-launcher-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: asiman-runner-apks
+          path: build/app/outputs/flutter-apk/*.apk
