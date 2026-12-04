@@ -25,7 +25,21 @@ jobs:
           channel: 'stable'
 
       - name: Generate Android platform files
-        run: flutter create --platforms=android .
+        run: flutter create --org com.asiman --project-name asiman_runner --platforms=android .
+
+      - name: Install Asiman native bridge & jniLibs
+        env:
+          ASIMAN_CORE_URL: ${{ secrets.ASIMAN_CORE_URL }}
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/asiman/runner
+          cp native_bridge/MainActivity.kt android/app/src/main/kotlin/com/asiman/runner/MainActivity.kt
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          if [ -n "$ASIMAN_CORE_URL" ]; then
+            curl -L "$ASIMAN_CORE_URL" -o core_bundle.zip
+            unzip -o core_bundle.zip -d android/app/src/main/jniLibs/arm64-v8a/
+          elif ls engine_bundle/*.so 1> /dev/null 2>&1; then
+            cp engine_bundle/*.so android/app/src/main/jniLibs/arm64-v8a/
+          fi
 
       - name: Configure AndroidManifest permissions
         run: |

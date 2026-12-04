@@ -1,7 +1,7 @@
 name: asiman_runner
-description: Единое приложение с выбором/скачиванием файлов и встроенным экраном запуска. Сделано с помощью Асиман (@sparxie1)
+description: Автономная среда запуска приложений Асиман Runner (@sparxie1)
 publish_to: 'none'
-version: 3.1.0+5
+version: 5.0.0+7
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
