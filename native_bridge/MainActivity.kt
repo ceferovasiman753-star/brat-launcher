@@ -1,16 +1,15 @@
-package com.asiman.runner
-
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-    private val CHANNEL = "asiman.core/runtime"
+    private val runtimeChannelName = "asiman.core/runtime"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, runtimeChannelName).setMethodCallHandler { call, result ->
             val nativeLibDir = applicationInfo.nativeLibraryDir
             val coreTranslator = File(nativeLibDir, "libasiman_translator.so")
             val coreRuntime = File(nativeLibDir, "libasiman_runtime.so")

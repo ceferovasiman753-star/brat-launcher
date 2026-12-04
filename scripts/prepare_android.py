@@ -15,11 +15,14 @@ for gradle_file in [Path("android/app/build.gradle"), Path("android/app/build.gr
         txt = re.sub(r'jvmTarget\s*=\s*"1\.8"', "jvmTarget = '17'", txt)
         gradle_file.write_text(txt, encoding="utf-8")
 
-kt_src = Path("native_bridge/MainActivity.kt")
-if kt_src.exists():
-    for base in [Path("android/app/src/main/kotlin/com/asiman/runner"), Path("android/app/src/main/java/com/asiman/runner")]:
-        base.mkdir(parents=True, exist_ok=True)
-        (base / "MainActivity.kt").write_text(kt_src.read_text(encoding="utf-8"), encoding="utf-8")
+bridge_path = Path("native_bridge/MainActivity.kt")
+if bridge_path.exists():
+    bridge_body = bridge_path.read_text(encoding="utf-8")
+    for kt_file in Path("android/app/src/main").rglob("MainActivity.kt"):
+        orig = kt_file.read_text(encoding="utf-8")
+        pkg_match = re.search(r'^\s*package\s+[\w.]+', orig, flags=re.MULTILINE)
+        pkg_line = pkg_match.group(0) if pkg_match else "package com.asiman.runner"
+        kt_file.write_text(pkg_line + "\n\n" + bridge_body, encoding="utf-8")
 
 manifest = Path("android/app/src/main/AndroidManifest.xml")
 if manifest.exists():
