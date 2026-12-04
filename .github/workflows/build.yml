@@ -29,59 +29,22 @@ jobs:
       - name: Generate Android platform files
         run: flutter create --org com.asiman --project-name asiman_runner --platforms=android .
 
-      - name: Configure Gradle and AndroidManifest
+      - name: Apply Android bridge and manifest
+        run: python3 scripts/prepare_android.py
+
+      - name: Install native core bundle if provided
         env:
-          ASIMAN_CORE_URL: ${{ secrets.ASIMAN_CORE_URL }}
-        run: |
-          python3 - << 'PYEOF'
-from pathlib import Path
+          CORE_BUNDLE_URL: ${{ secrets.ASIMAN_CORE_URL }}
+        run: bash scripts/install_core.sh
 
-build_gradle = Path('android/app/build.gradle')
-if build_gradle.exists():
-    txt = build_gradle.read_text(encoding='utf-8')
-    txt = txt.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 34')
-    txt = txt.replace('compileSdk flutter.compileSdkVersion', 'compileSdk 34')
-    txt = txt.replace('targetSdk = flutter.targetSdkVersion', 'targetSdk = 34')
-    txt = txt.replace('targetSdk flutter.targetSdkVersion', 'targetSdk 34')
-    txt = txt.replace('minSdk = flutter.minSdkVersion', 'minSdk = 24')
-    txt = txt.replace('minSdk flutter.minSdkVersion', 'minSdk 24')
-    txt = txt.replace('jvmTarget = JavaVersion.VERSION_1_8.toString()', "jvmTarget = '17'")
-    txt = txt.replace('jvmTarget = "1.8"', "jvmTarget = '17'")
-    build_gradle.write_text(txt, encoding='utf-8')
-
-kt_dir = Path('android/app/src/main/kotlin/com/asiman/runner')
-kt_src = Path('native_bridge/MainActivity.kt')
-if kt_dir.exists() and kt_src.exists():
-    (kt_dir / 'MainActivity.kt').write_text(kt_src.read_text(encoding='utf-8'), encoding='utf-8')
-
-manifest = Path('android/app/src/main/AndroidManifest.xml')
-if manifest.exists():
-    mtxt = manifest.read_text(encoding='utf-8')
-    perms = [
-        '<uses-permission android:name="android.permission.INTERNET"/>',
-        '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>',
-        '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>',
-    ]
-    for p in perms:
-        if p not in mtxt:
-            mtxt = mtxt.replace('<application', '    ' + p + '\n    <application', 1)
-    manifest.write_text(mtxt, encoding='utf-8')
-PYEOF
-          mkdir -p android/app/src/main/jniLibs/arm64-v8a
-          if [ -n "$ASIMAN_CORE_URL" ]; then
-            curl -fL "$ASIMAN_CORE_URL" -o core_bundle.zip
-            unzip -o core_bundle.zip -d android/app/src/main/jniLibs/arm64-v8a/
-          elif ls engine_bundle/*.so 1> /dev/null 2>&1; then
-            cp engine_bundle/*.so android/app/src/main/jniLibs/arm64-v8a/
-          fi
-
-      - name: Get dependencies
+      - name: Get Flutter packages
         run: flutter pub get
 
-      - name: Build universal and split release APKs
-        run: |
-          flutter build apk --release
-          flutter build apk --release --split-per-abi
+      - name: Build release APKs
+        run: flutter build apk --release
+
+      - name: Build split ABI release APKs
+        run: flutter build apk --release --split-per-abi
 
       - name: Upload APK artifacts
         if: success()
