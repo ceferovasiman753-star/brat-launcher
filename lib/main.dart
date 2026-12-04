@@ -12,9 +12,9 @@ void main() {
 }
 
 enum TargetKind {
-  nativeDesktopBin, // .exe / .msi / .bin -> запуск через ядро Асиман Runtime
-  armScriptOrElf,   // .sh / ARM64 -> прямой запуск процессором
-  androidPackage,   // .apk -> системная установка
+  nativeDesktopBin,
+  armScriptOrElf,
+  androidPackage,
 }
 
 class WorkspaceProgram {
@@ -332,7 +332,6 @@ class _AsimanWorkspaceState extends State<AsimanWorkspace> {
       return;
     }
 
-    // Запуск через встроенное ядро Асиман Core (libasiman_core.so / libasiman_exec.so)
     try {
       final result = await _coreChannel.invokeMapMethod<String, dynamic>(
         'executeBinary',

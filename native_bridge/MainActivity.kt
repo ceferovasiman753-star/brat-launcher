@@ -41,10 +41,6 @@ class MainActivity : FlutterActivity() {
                     }
 
                     try {
-                        val env = mutableListOf(
-                            "ASIMAN_CORE_DIR=$nativeLibDir",
-                            "ASIMAN_LOW_RAM=${if (optimizeMemory) "1" else "0"}"
-                        )
                         val pb = ProcessBuilder(coreTranslator.absolutePath, coreRuntime.absolutePath, binaryPath)
                         pb.environment().putAll(
                             mapOf(
