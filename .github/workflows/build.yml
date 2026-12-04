@@ -2,7 +2,9 @@ name: Build Asiman Runner APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 jobs:
@@ -16,25 +18,24 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: "17"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
 
       - name: Generate Android platform files
         run: flutter create --org com.asiman --project-name asiman_runner --platforms=android .
 
-      - name: Configure Gradle & AndroidManifest cleanly
+      - name: Configure Gradle and AndroidManifest
         env:
           ASIMAN_CORE_URL: ${{ secrets.ASIMAN_CORE_URL }}
         run: |
           python3 - << 'PYEOF'
 from pathlib import Path
 
-# 1. Задаём compileSdk / targetSdk / minSdk и Kotlin JVM target 17 без конфликтов
 build_gradle = Path('android/app/build.gradle')
 if build_gradle.exists():
     txt = build_gradle.read_text(encoding='utf-8')
@@ -48,13 +49,11 @@ if build_gradle.exists():
     txt = txt.replace('jvmTarget = "1.8"', "jvmTarget = '17'")
     build_gradle.write_text(txt, encoding='utf-8')
 
-# 2. Обновляем MainActivity.kt только если папка существует
 kt_dir = Path('android/app/src/main/kotlin/com/asiman/runner')
 kt_src = Path('native_bridge/MainActivity.kt')
 if kt_dir.exists() and kt_src.exists():
     (kt_dir / 'MainActivity.kt').write_text(kt_src.read_text(encoding='utf-8'), encoding='utf-8')
 
-# 3. Добавляем разрешения аккуратно в AndroidManifest.xml
 manifest = Path('android/app/src/main/AndroidManifest.xml')
 if manifest.exists():
     mtxt = manifest.read_text(encoding='utf-8')
@@ -79,10 +78,10 @@ PYEOF
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Build universal & split release APKs
+      - name: Build universal and split release APKs
         run: |
-          flutter build apk --release --stacktrace
-          flutter build apk --release --split-per-abi --stacktrace
+          flutter build apk --release
+          flutter build apk --release --split-per-abi
 
       - name: Upload APK artifacts
         if: success()
