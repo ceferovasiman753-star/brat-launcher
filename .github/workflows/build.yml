@@ -41,7 +41,7 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release --debug
+        run: flutter build apk --release
 
       - name: Upload APK artifacts
         if: success()
