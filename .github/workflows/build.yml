@@ -30,7 +30,7 @@ jobs:
         run: flutter create --org com.asiman --project-name asiman_runner --platforms=android .
 
       - name: Apply Android bridge and manifest
-        run: python3 scripts/prepare_android.py
+        run: python3 scripts/prepare_android.py --stacktrace
 
       - name: Install native core bundle if provided
         env:
@@ -40,11 +40,8 @@ jobs:
       - name: Get Flutter packages
         run: flutter pub get
 
-      - name: Build release APKs
-        run: flutter build apk --release
-
-      - name: Build split ABI release APKs
-        run: flutter build apk --release --split-per-abi
+      - name: Build release APK with stacktrace
+        run: flutter build apk --release --stacktrace
 
       - name: Upload APK artifacts
         if: success()

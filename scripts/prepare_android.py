@@ -1,22 +1,31 @@
+import re
 from pathlib import Path
 
-build_gradle = Path("android/app/build.gradle")
-if build_gradle.exists():
-    txt = build_gradle.read_text(encoding="utf-8")
-    txt = txt.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 34")
-    txt = txt.replace("compileSdk flutter.compileSdkVersion", "compileSdk 34")
-    txt = txt.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 34")
-    txt = txt.replace("targetSdk flutter.targetSdkVersion", "targetSdk 34")
-    txt = txt.replace("minSdk = flutter.minSdkVersion", "minSdk = 24")
-    txt = txt.replace("minSdk flutter.minSdkVersion", "minSdk 24")
-    txt = txt.replace("jvmTarget = JavaVersion.VERSION_1_8.toString()", "jvmTarget = '17'")
-    txt = txt.replace('jvmTarget = "1.8"', "jvmTarget = '17'")
-    build_gradle.write_text(txt, encoding="utf-8")
+for gradle_file in [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]:
+    if gradle_file.exists():
+        txt = gradle_file.read_text(encoding="utf-8")
+        if "namespace" not in txt:
+            txt = re.sub(
+                r'(android\s*\{)',
+                r'\1\n    namespace = "com.asiman.runner"',
+                txt,
+                count=1,
+            )
+        txt = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 34', txt)
+        txt = re.sub(r'compileSdk\s+flutter\.compileSdkVersion', 'compileSdk 34', txt)
+        txt = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 34', txt)
+        txt = re.sub(r'targetSdk\s+flutter\.targetSdkVersion', 'targetSdk 34', txt)
+        txt = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', txt)
+        txt = re.sub(r'minSdk\s+flutter\.minSdkVersion', 'minSdk 24', txt)
+        txt = re.sub(r'jvmTarget\s*=\s*JavaVersion\.VERSION_1_8\.toString\(\)', "jvmTarget = '17'", txt)
+        txt = re.sub(r'jvmTarget\s*=\s*"1\.8"', "jvmTarget = '17'", txt)
+        gradle_file.write_text(txt, encoding="utf-8")
 
-kt_dir = Path("android/app/src/main/kotlin/com/asiman/runner")
 kt_src = Path("native_bridge/MainActivity.kt")
-if kt_dir.exists() and kt_src.exists():
-    (kt_dir / "MainActivity.kt").write_text(kt_src.read_text(encoding="utf-8"), encoding="utf-8")
+if kt_src.exists():
+    for base in [Path("android/app/src/main/kotlin/com/asiman/runner"), Path("android/app/src/main/java/com/asiman/runner")]:
+        base.mkdir(parents=True, exist_ok=True)
+        (base / "MainActivity.kt").write_text(kt_src.read_text(encoding="utf-8"), encoding="utf-8")
 
 manifest = Path("android/app/src/main/AndroidManifest.xml")
 if manifest.exists():
